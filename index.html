@@ -1,0 +1,1880 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guide Déploiement VPS — PHP + Python + aaPanel</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Fira+Code:wght@400;500;600&family=Nunito:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg: #080c14;
+  --bg2: #0e1420;
+  --card: #111827;
+  --card2: #161f30;
+  --border: rgba(56,189,248,0.12);
+  --border2: rgba(56,189,248,0.28);
+  --sky: #38bdf8;
+  --emerald: #34d399;
+  --amber: #fbbf24;
+  --rose: #fb7185;
+  --violet: #a78bfa;
+  --orange: #fb923c;
+  --text: #e2e8f0;
+  --muted: #475569;
+  --muted2: #94a3b8;
+  --code: #0d1117;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 80px 40px;
+  position: relative;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(56,189,248,0.07) 0%, transparent 70%),
+              radial-gradient(ellipse 60% 40% at 80% 80%, rgba(52,211,153,0.05) 0%, transparent 60%),
+              var(--bg);
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(56,189,248,0.04) 0%, transparent 40%),
+    radial-gradient(circle at 80% 70%, rgba(52,211,153,0.04) 0%, transparent 40%);
+  pointer-events: none;
+}
+
+/* Grid lines background */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56,189,248,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56,189,248,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 20px;
+  background: rgba(56,189,248,0.08);
+  border: 1px solid rgba(56,189,248,0.25);
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--sky);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-bottom: 32px;
+  position: relative;
+  z-index: 1;
+}
+
+.pulse-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  animation: pulse 2s infinite;
+}
+
+.hero h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(32px, 5vw, 68px);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.05;
+  letter-spacing: -2px;
+  margin-bottom: 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero h1 .sky { color: var(--sky); }
+.hero h1 .em { color: var(--emerald); }
+
+.hero-desc {
+  font-size: 17px;
+  color: var(--muted2);
+  max-width: 620px;
+  line-height: 1.8;
+  margin-bottom: 48px;
+  font-weight: 400;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-stats {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.hstat {
+  padding: 20px 32px;
+  text-align: center;
+  border-right: 1px solid var(--border2);
+}
+.hstat:last-child { border-right: none; }
+.hstat-n {
+  font-family: 'Syne', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--sky);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.hstat-l {
+  font-size: 11px;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-weight: 600;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  z-index: 1;
+  animation: bounce2 2s infinite;
+}
+.scroll-hint svg { opacity: .5; }
+
+/* ── NAV ── */
+.sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  background: rgba(8,12,20,0.95);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sticky-nav::-webkit-scrollbar { display: none; }
+
+.nav-item {
+  padding: 16px 20px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: 'Nunito', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.nav-item:hover { color: var(--sky); }
+.nav-item.active { color: var(--sky); border-bottom-color: var(--sky); }
+
+/* ── LAYOUT ── */
+.container { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+.section { padding: 72px 0; display: none; }
+.section.active { display: block; animation: fadeUp .4s ease; }
+
+/* ── SECTION HEADER ── */
+.sec-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sky);
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-eyebrow::after { content:''; flex: 1; height: 1px; background: var(--border2); max-width: 60px; }
+
+.sec-title {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(26px, 3.5vw, 42px);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.sec-desc {
+  font-size: 15px;
+  color: var(--muted2);
+  max-width: 700px;
+  line-height: 1.85;
+  margin-bottom: 48px;
+}
+
+/* ── GRIDS ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 20px; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  transition: border-color .2s, transform .2s;
+}
+.card:hover { border-color: var(--border2); transform: translateY(-2px); }
+
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.card-icon {
+  width: 42px; height: 42px;
+  border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.card-title { font-family: 'Syne', sans-serif; font-size: 15px; font-weight: 700; color: #fff; }
+.card-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.card p { font-size: 13px; color: var(--muted2); line-height: 1.75; }
+
+/* ── CODE BLOCKS ── */
+.code-wrap {
+  background: var(--code);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 18px 0;
+}
+
+.code-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 18px;
+  background: rgba(255,255,255,.03);
+  border-bottom: 1px solid rgba(255,255,255,.05);
+}
+
+.code-lang {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.lang-bash { color: var(--emerald); }
+.lang-php { color: var(--violet); }
+.lang-python { color: var(--sky); }
+.lang-nginx { color: var(--amber); }
+.lang-sql { color: var(--rose); }
+.lang-ini { color: var(--orange); }
+.lang-env { color: var(--emerald); }
+
+.code-file { font-size: 11px; color: var(--muted); font-family: 'Fira Code', monospace; }
+
+.copy-btn {
+  padding: 4px 12px;
+  background: rgba(56,189,248,.1);
+  border: 1px solid rgba(56,189,248,.2);
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--sky);
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  transition: all .15s;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+.copy-btn:hover { background: rgba(56,189,248,.2); }
+.copy-btn.copied { color: var(--emerald); border-color: rgba(52,211,153,.3); background: rgba(52,211,153,.1); }
+
+pre {
+  padding: 20px 22px;
+  font-family: 'Fira Code', monospace;
+  font-size: 13px;
+  line-height: 1.75;
+  overflow-x: auto;
+  color: #cdd5e0;
+}
+
+/* Syntax colors */
+.kw { color: #c084fc; }
+.fn { color: #60a5fa; }
+.str { color: #86efac; }
+.cmt { color: #374151; font-style: italic; }
+.num { color: #fdba74; }
+.var { color: #fde68a; }
+.op { color: #94a3b8; }
+.tag { color: #f9a8d4; }
+.val { color: #34d399; }
+
+/* ── CALLOUTS ── */
+.callout {
+  padding: 18px 22px;
+  border-radius: 0 12px 12px 0;
+  margin: 18px 0;
+  border-left: 3px solid;
+}
+.callout-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.callout p, .callout li { font-size: 13px; line-height: 1.75; }
+.callout ul { padding-left: 18px; }
+
+.tip { background: rgba(56,189,248,.05); border-color: var(--sky); }
+.tip .callout-title { color: var(--sky); }
+.tip p, .tip li { color: #93c5fd; }
+
+.warn { background: rgba(251,191,36,.05); border-color: var(--amber); }
+.warn .callout-title { color: var(--amber); }
+.warn p, .warn li { color: #fcd34d; }
+
+.danger { background: rgba(251,113,133,.05); border-color: var(--rose); }
+.danger .callout-title { color: var(--rose); }
+.danger p, .danger li { color: #fda4af; }
+
+.success { background: rgba(52,211,153,.05); border-color: var(--emerald); }
+.success .callout-title { color: var(--emerald); }
+.success p, .success li { color: #6ee7b7; }
+
+/* ── STEPS ── */
+.steps { display: flex; flex-direction: column; gap: 0; margin: 32px 0; }
+.step { display: flex; gap: 24px; padding-bottom: 36px; position: relative; }
+.step::before {
+  content: '';
+  position: absolute;
+  left: 19px; top: 48px;
+  width: 2px; height: calc(100% - 20px);
+  background: linear-gradient(to bottom, var(--sky), transparent);
+  opacity: .3;
+}
+.step:last-child::before { display: none; }
+.step-num {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: rgba(56,189,248,.1);
+  border: 2px solid var(--sky);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Syne', sans-serif;
+  font-size: 14px; font-weight: 800;
+  color: var(--sky);
+  flex-shrink: 0;
+}
+.step-body { flex: 1; }
+.step-title {
+  font-family: 'Syne', sans-serif;
+  font-size: 16px; font-weight: 700;
+  color: #fff; margin-bottom: 10px;
+  padding-top: 8px;
+}
+.step-desc { font-size: 13px; color: var(--muted2); line-height: 1.75; margin-bottom: 12px; }
+
+/* ── TABLES ── */
+.tbl { width: 100%; border-collapse: collapse; margin: 16px 0; }
+.tbl th {
+  background: var(--card2);
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 11px; font-weight: 800;
+  color: var(--sky);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  border-bottom: 2px solid var(--border2);
+}
+.tbl td {
+  padding: 12px 16px;
+  font-size: 13px; color: var(--muted2);
+  border-bottom: 1px solid var(--border);
+}
+.tbl tr:hover td { background: rgba(56,189,248,.02); }
+.tbl td:first-child { font-family: 'Fira Code', monospace; font-size: 12px; color: var(--sky); font-weight: 600; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 9999px;
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: .06em;
+  border: 1px solid;
+}
+.badge-sky { background: rgba(56,189,248,.1); color: var(--sky); border-color: rgba(56,189,248,.3); }
+.badge-green { background: rgba(52,211,153,.1); color: var(--emerald); border-color: rgba(52,211,153,.3); }
+.badge-amber { background: rgba(251,191,36,.1); color: var(--amber); border-color: rgba(251,191,36,.3); }
+.badge-rose { background: rgba(251,113,133,.1); color: var(--rose); border-color: rgba(251,113,133,.3); }
+.badge-violet { background: rgba(167,139,250,.1); color: var(--violet); border-color: rgba(167,139,250,.3); }
+
+/* ── CHIPS ── */
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.chip { padding: 5px 14px; border-radius: 9999px; font-size: 12px; font-weight: 600; border: 1px solid; }
+
+/* ── DIVIDER ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 40px 0; }
+
+/* ── INLINE CODE ── */
+.ic {
+  font-family: 'Fira Code', monospace;
+  font-size: .88em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(56,189,248,.1);
+  color: var(--sky);
+  border: 1px solid rgba(56,189,248,.15);
+}
+
+/* ── H TAGS ── */
+h2 { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; color: #fff; margin: 36px 0 16px; letter-spacing: -.5px; }
+h3 { font-size: 15px; font-weight: 700; color: var(--sky); margin: 24px 0 12px; display: flex; align-items: center; gap: 8px; }
+h3::before { content: '▸'; color: var(--muted); font-size: 12px; }
+p { font-size: 14px; color: var(--muted2); line-height: 1.8; margin-bottom: 12px; }
+ul, ol { padding-left: 22px; margin-bottom: 14px; }
+li { font-size: 13px; color: var(--muted2); line-height: 1.75; margin-bottom: 5px; }
+li strong { color: var(--text); }
+
+/* ── ARCH DIAGRAM ── */
+.arch {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 28px 0;
+  position: relative;
+}
+.arch-layer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 22px;
+  border-radius: 12px;
+  border: 1px solid;
+  transition: transform .2s;
+}
+.arch-layer:hover { transform: translateX(4px); }
+.arch-em { font-size: 22px; }
+.arch-name { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+.arch-tech { font-size: 11px; opacity: .65; margin-top: 2px; font-family: 'Fira Code', monospace; }
+.arch-arrow { text-align: center; color: var(--muted); font-size: 18px; padding: 2px 0; }
+.l-browser { background: rgba(251,113,133,.06); border-color: rgba(251,113,133,.2); }
+.l-browser .arch-name { color: var(--rose); }
+.l-nginx { background: rgba(52,211,153,.06); border-color: rgba(52,211,153,.2); }
+.l-nginx .arch-name { color: var(--emerald); }
+.l-php { background: rgba(167,139,250,.06); border-color: rgba(167,139,250,.2); }
+.l-php .arch-name { color: var(--violet); }
+.l-python { background: rgba(56,189,248,.06); border-color: rgba(56,189,248,.2); }
+.l-python .arch-name { color: var(--sky); }
+.l-db { background: rgba(251,191,36,.06); border-color: rgba(251,191,36,.2); }
+.l-db .arch-name { color: var(--amber); }
+.l-ai { background: rgba(251,146,60,.06); border-color: rgba(251,146,60,.2); }
+.l-ai .arch-name { color: var(--orange); }
+
+/* ── TERMINAL ── */
+.terminal {
+  background: #020617;
+  border: 1px solid rgba(52,211,153,.2);
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 18px 0;
+}
+.terminal-bar {
+  background: rgba(52,211,153,.06);
+  border-bottom: 1px solid rgba(52,211,153,.15);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.term-dot { width: 10px; height: 10px; border-radius: 50%; }
+.term-pre {
+  padding: 18px 22px;
+  font-family: 'Fira Code', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #86efac;
+}
+.term-pre .prompt { color: #38bdf8; }
+.term-pre .out { color: #64748b; }
+.term-pre .ok { color: #34d399; }
+.term-pre .err { color: #fb7185; }
+
+/* ── CHECKLIST ── */
+.checklist { list-style: none; padding: 0; margin: 16px 0; }
+.checklist li {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px; color: var(--muted2);
+}
+.checklist li:last-child { border-bottom: none; }
+.check-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── FLOW ── */
+.flow {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex-wrap: wrap;
+  margin: 24px 0;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+  gap: 8px;
+}
+.flow-node {
+  padding: 10px 18px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid;
+  text-align: center;
+  white-space: nowrap;
+}
+.flow-arrow { color: var(--muted); font-size: 18px; flex-shrink: 0; }
+
+/* ── ANIMS ── */
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(1.4)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+@keyframes bounce2 { 0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)} }
+
+/* ── FOOTER ── */
+.footer {
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  padding: 48px 28px;
+  text-align: center;
+}
+.footer-brand {
+  font-family: 'Syne', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  color: #fff;
+  margin-bottom: 8px;
+}
+.footer-brand span { color: var(--sky); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+  .hero{padding:60px 20px;}
+  .hero-stats{flex-direction:column;border-radius:12px;}
+  .hstat{border-right:none;border-bottom:1px solid var(--border2);}
+  .hstat:last-child{border-bottom:none;}
+  .container{padding:0 16px;}
+  .arch-layer{flex-wrap:wrap;}
+  .flow{flex-direction:column;align-items:flex-start;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════ HERO ═══════════════════ -->
+<div class="hero">
+  <div class="hero-badge"><div class="pulse-dot"></div>Guide Déploiement Production</div>
+  <h1>VPS · aaPanel · <span class="sky">PHP</span> + <span class="em">Python</span><br>Le guide complet</h1>
+  <p class="hero-desc">Tout ce que tu dois savoir pour héberger, déployer et maintenir une application web complète sur un VPS Ubuntu avec aaPanel — de zéro à la production.</p>
+  <div class="hero-stats">
+    <div class="hstat"><div class="hstat-n">12</div><div class="hstat-l">Chapitres</div></div>
+    <div class="hstat"><div class="hstat-n">VPS</div><div class="hstat-l">Ubuntu 22.04</div></div>
+    <div class="hstat"><div class="hstat-n">PHP+PY</div><div class="hstat-l">Stack complète</div></div>
+    <div class="hstat"><div class="hstat-n">100%</div><div class="hstat-l">Détaillé</div></div>
+  </div>
+  <div class="scroll-hint">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    Défiler pour commencer
+  </div>
+</div>
+
+<!-- ═══════════════════ NAV ═══════════════════ -->
+<div class="sticky-nav">
+  <button class="nav-item active" onclick="show('intro')">🗺️ Intro</button>
+  <button class="nav-item" onclick="show('vps')">🖥️ VPS & SSH</button>
+  <button class="nav-item" onclick="show('aapanel')">⚙️ aaPanel</button>
+  <button class="nav-item" onclick="show('php')">🐘 PHP</button>
+  <button class="nav-item" onclick="show('mysql')">🗄️ MySQL</button>
+  <button class="nav-item" onclick="show('python')">🐍 Python</button>
+  <button class="nav-item" onclick="show('nginx')">🌐 Nginx</button>
+  <button class="nav-item" onclick="show('ssl')">🔒 SSL</button>
+  <button class="nav-item" onclick="show('systemd')">⚡ Systemd</button>
+  <button class="nav-item" onclick="show('securite')">🛡️ Sécurité</button>
+  <button class="nav-item" onclick="show('maintenance')">🔧 Maintenance</button>
+  <button class="nav-item" onclick="show('urgence')">🚨 Dépannage</button>
+</div>
+
+<!-- ═══════════════════ INTRO ═══════════════════ -->
+<div id="sec-intro" class="section active">
+<div class="container">
+  <div class="sec-eyebrow">Introduction</div>
+  <div class="sec-title">Comprendre l'architecture complète</div>
+  <p class="sec-desc">Avant de déployer quoi que ce soit, il faut comprendre comment toutes les pièces s'assemblent. Ce guide couvre l'architecture d'une vraie application web en production.</p>
+
+  <h2>🏗️ L'architecture d'une application web moderne</h2>
+
+  <div class="arch">
+    <div class="arch-layer l-browser">
+      <div class="arch-em">🌍</div>
+      <div>
+        <div class="arch-name">Navigateur (Client)</div>
+        <div class="arch-tech">Chrome / Firefox / Safari — affiche le HTML, exécute le JavaScript</div>
+      </div>
+    </div>
+    <div class="arch-arrow">↕ HTTPS (port 443)</div>
+    <div class="arch-layer l-nginx">
+      <div class="arch-em">⚡</div>
+      <div>
+        <div class="arch-name">Nginx (Serveur Web)</div>
+        <div class="arch-tech">Reçoit les requêtes HTTP/HTTPS — sert les fichiers statiques — route vers PHP ou Python</div>
+      </div>
+    </div>
+    <div class="arch-arrow">↕ FastCGI (PHP) | HTTP (Python)</div>
+    <div class="arch-layer l-php">
+      <div class="arch-em">🐘</div>
+      <div>
+        <div class="arch-name">PHP-FPM (Traitement PHP)</div>
+        <div class="arch-tech">Exécute les fichiers .php — génère du HTML dynamique — gère sessions, formulaires</div>
+      </div>
+    </div>
+    <div class="arch-arrow" style="text-align:right;padding-right:60px">↕ HTTP interne (port 8000)</div>
+    <div class="arch-layer l-python">
+      <div class="arch-em">🐍</div>
+      <div>
+        <div class="arch-name">FastAPI / Uvicorn (API Python)</div>
+        <div class="arch-tech">Analyse les CV — calcule les scores IA — gère les conversations — tourne en background</div>
+      </div>
+    </div>
+    <div class="arch-arrow">↕ SQL (port 3306)</div>
+    <div class="arch-layer l-db">
+      <div class="arch-em">🗄️</div>
+      <div>
+        <div class="arch-name">MySQL (Base de données)</div>
+        <div class="arch-tech">Stocke toutes les données — candidats, recruteurs, CV, messages, historique</div>
+      </div>
+    </div>
+    <div class="arch-arrow">↕ API REST (HTTPS)</div>
+    <div class="arch-layer l-ai">
+      <div class="arch-em">🤖</div>
+      <div>
+        <div class="arch-name">Groq API (IA externe)</div>
+        <div class="arch-tech">Llama 3 — extraction de compétences — résumés — conversations — validations</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tip callout">
+    <div class="callout-title">💡 Analogie simple</div>
+    <p><strong>Nginx</strong> = le réceptionniste qui accueille et oriente. <strong>PHP</strong> = l'équipe qui gère les clients et les formulaires. <strong>Python</strong> = le laboratoire d'analyse en arrière-plan. <strong>MySQL</strong> = l'armoire à dossiers. <strong>Groq</strong> = l'expert consultant externe.</p>
+  </div>
+
+  <hr class="divider">
+  <h2>📦 C'est quoi un VPS ?</h2>
+
+  <div class="grid-3">
+    <div class="card">
+      <div class="card-head"><div class="card-icon" style="background:rgba(251,113,133,.1)">🏠</div><div><div class="card-title">Hébergement mutualisé</div><div class="card-sub">Pour débutants</div></div></div>
+      <p>Tu partages un serveur avec des centaines d'autres sites. Pas de contrôle sur la config, limites strictes. <strong>Ne permet pas</strong> de faire tourner Python en arrière-plan.</p>
+    </div>
+    <div class="card" style="border-color:rgba(56,189,248,.3)">
+      <div class="card-head"><div class="card-icon" style="background:rgba(56,189,248,.1)">🖥️</div><div><div class="card-title">VPS (Virtual Private Server)</div><div class="card-sub">✅ Notre choix</div></div></div>
+      <p>Un serveur virtuel dédié. Tu as <strong>les droits root complets</strong>, tu installes ce que tu veux, tu configures tout. Parfait pour les apps PHP + Python.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon" style="background:rgba(52,211,153,.1)">🏢</div><div><div class="card-title">Serveur dédié</div><div class="card-sub">Pour grandes apps</div></div></div>
+      <p>Un vrai serveur physique rien que pour toi. Très puissant mais cher. Pas nécessaire pour commencer.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <h2>📋 Checklist avant de commencer</h2>
+  <ul class="checklist">
+    <li><span class="check-icon">✅</span><span><strong>Un VPS Ubuntu 20.04 ou 22.04</strong> — chez OVH, DigitalOcean, Hostinger, Contabo, etc.</span></li>
+    <li><span class="check-icon">✅</span><span><strong>Un nom de domaine</strong> — avec accès au gestionnaire DNS pour créer des sous-domaines.</span></li>
+    <li><span class="check-icon">✅</span><span><strong>aaPanel installé</strong> — le panneau de contrôle graphique pour gérer ton serveur.</span></li>
+    <li><span class="check-icon">✅</span><span><strong>Ton code source</strong> — les fichiers PHP et Python de ton application.</span></li>
+    <li><span class="check-icon">✅</span><span><strong>Une clé API Groq</strong> — gratuite sur console.groq.com pour utiliser Llama 3.</span></li>
+    <li><span class="check-icon">✅</span><span><strong>Un client SSH</strong> — Terminal sur Mac/Linux, ou PuTTY/Windows Terminal sur Windows.</span></li>
+  </ul>
+</div>
+</div>
+
+<!-- ═══════════════════ VPS & SSH ═══════════════════ -->
+<div id="sec-vps" class="section">
+<div class="container">
+  <div class="sec-eyebrow">Fondations</div>
+  <div class="sec-title">VPS & SSH — Se connecter et maîtriser son serveur</div>
+  <p class="sec-desc">SSH (Secure Shell) est la porte d'entrée de ton serveur. C'est un protocole qui te permet de contrôler ton VPS à distance via le terminal.</p>
+
+  <h2>🔌 Se connecter en SSH</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH — Terminal</span><span class="code-file">Connexion basique</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Syntaxe : ssh utilisateur@adresse_IP_ou_domaine</span>
+ssh root@193.108.54.139
+
+<span class="cmt"># Si tu as une clé SSH (plus sécurisé que le mot de passe)</span>
+ssh -i ~/.ssh/ma_cle_privee root@193.108.54.139
+
+<span class="cmt"># Si le port SSH a été changé (ex: 2222 au lieu de 22)</span>
+ssh -p 2222 root@193.108.54.139</pre>
+  </div>
+
+  <div class="tip callout">
+    <div class="callout-title">💡 root vs ubuntu</div>
+    <p>Sur certains VPS (OVH notamment), tu te connectes d'abord avec l'utilisateur <span class="ic">ubuntu</span> qui n'a pas tous les droits. Lance <span class="ic">sudo su</span> pour devenir root et avoir accès total.</p>
+  </div>
+
+  <h2>⌨️ Les commandes Linux essentielles</h2>
+
+  <div class="grid-2">
+    <div>
+      <h3>Navigation et fichiers</h3>
+      <table class="tbl">
+        <thead><tr><th>Commande</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>pwd</td><td>Affiche le dossier actuel</td></tr>
+          <tr><td>ls -la</td><td>Liste tous les fichiers (cachés inclus)</td></tr>
+          <tr><td>cd /chemin</td><td>Change de dossier</td></tr>
+          <tr><td>cd ..</td><td>Remonte d'un niveau</td></tr>
+          <tr><td>mkdir -p dossier</td><td>Crée un dossier (et parents)</td></tr>
+          <tr><td>rm -rf dossier</td><td>Supprime un dossier (⚠️ irréversible)</td></tr>
+          <tr><td>cp source dest</td><td>Copie un fichier</td></tr>
+          <tr><td>mv source dest</td><td>Déplace/renomme un fichier</td></tr>
+          <tr><td>cat fichier</td><td>Affiche le contenu d'un fichier</td></tr>
+          <tr><td>nano fichier</td><td>Édite un fichier dans le terminal</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>Système et processus</h3>
+      <table class="tbl">
+        <thead><tr><th>Commande</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td>top / htop</td><td>Moniteur CPU/RAM en temps réel</td></tr>
+          <tr><td>df -h</td><td>Espace disque disponible</td></tr>
+          <tr><td>free -h</td><td>RAM disponible</td></tr>
+          <tr><td>ps aux</td><td>Liste tous les processus</td></tr>
+          <tr><td>kill PID</td><td>Arrête un processus par son ID</td></tr>
+          <tr><td>which commande</td><td>Trouve où est installée une commande</td></tr>
+          <tr><td>curl URL</td><td>Fait une requête HTTP depuis le terminal</td></tr>
+          <tr><td>wget URL</td><td>Télécharge un fichier depuis une URL</td></tr>
+          <tr><td>grep "mot" fichier</td><td>Cherche un texte dans un fichier</td></tr>
+          <tr><td>tail -f fichier</td><td>Affiche la fin d'un fichier en live</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h2>📁 Transférer des fichiers sur le VPS</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">SCP — Copier des fichiers vers le VPS</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Copier un fichier unique</span>
+scp monFichier.php root@193.108.54.139:/www/wwwroot/monsite.com/
+
+<span class="cmt"># Copier un dossier entier (-r = récursif)</span>
+scp -r ./monProjet root@193.108.54.139:/www/wwwroot/
+
+<span class="cmt"># Télécharger un fichier DEPUIS le VPS vers ton PC</span>
+scp root@193.108.54.139:/www/wwwroot/monsite.com/config.php ./
+
+<span class="cmt"># Copier avec un port SSH personnalisé</span>
+scp -P 2222 -r ./api root@193.108.54.139:/www/wwwroot/monsite.com/</pre>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Mise à jour du système — À faire dès la première connexion</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Met à jour la liste des paquets disponibles</span>
+apt update
+
+<span class="cmt"># Met à jour tous les paquets installés</span>
+apt upgrade -y
+
+<span class="cmt"># Installe les outils essentiels</span>
+apt install -y curl wget git nano unzip htop</pre>
+  </div>
+
+  <div class="warn callout">
+    <div class="callout-title">⚠️ Ne jamais travailler qu'avec root</div>
+    <p>En production, crée un utilisateur dédié avec des droits limités. Root peut tout faire — une seule erreur peut détruire tout le serveur. Pour ce guide on utilise root par simplicité, mais c'est une bonne pratique de créer un user dédié.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ AAPANEL ═══════════════════ -->
+<div id="sec-aapanel" class="section">
+<div class="container">
+  <div class="sec-eyebrow">Panneau de contrôle</div>
+  <div class="sec-title">aaPanel — Tout gérer graphiquement</div>
+  <p class="sec-desc">aaPanel est un panneau de contrôle web qui te permet de gérer ton serveur sans mémoriser des centaines de commandes. Il gère Nginx, PHP, MySQL, les sites web et les certificats SSL.</p>
+
+  <h2>🚀 Installer aaPanel (si pas encore fait)</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Installation aaPanel sur Ubuntu</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Télécharge et installe aaPanel</span>
+wget -O install.sh http://www.aapanel.com/script/install-ubuntu_6.0_en.sh
+bash install.sh aapanel
+
+<span class="cmt"># À la fin de l'installation, tu verras :</span>
+<span class="val">aaPanel Internet Address: http://193.108.54.139:7800/xxxxxxxx</span>
+<span class="val">username: xxxxxxxx</span>
+<span class="val">password: xxxxxxxx</span>
+<span class="cmt"># SAUVEGARDE CES INFOS !</span></pre>
+  </div>
+
+  <h2>📦 Les modules essentiels à installer dans aaPanel</h2>
+
+  <p>Va dans <strong>aaPanel → App Store</strong> et installe ces modules :</p>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-icon" style="background:rgba(52,211,153,.1)">⚡</div><div><div class="card-title">Nginx</div><div class="card-sub">Serveur web — Version 1.24+</div></div></div>
+      <p>Le serveur web qui reçoit toutes les requêtes HTTP/HTTPS. Plus rapide qu'Apache pour les apps modernes. <strong>Obligatoire.</strong></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon" style="background:rgba(167,139,250,.1)">🐘</div><div><div class="card-title">PHP 8.3</div><div class="card-sub">Langage serveur</div></div></div>
+      <p>Le moteur qui exécute tes fichiers .php. Installe la version la plus récente supportée par aaPanel. Extensions PDO, curl, mbstring incluses.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon" style="background:rgba(251,191,36,.1)">🗄️</div><div><div class="card-title">MySQL 8.0</div><div class="card-sub">Base de données</div></div></div>
+      <p>Le système de base de données. Stocke toutes tes données. phpMyAdmin est installé automatiquement avec pour la gestion graphique.</p>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon" style="background:rgba(56,189,248,.1)">🔒</div><div><div class="card-title">Let's Encrypt (SSL)</div><div class="card-sub">Certificats HTTPS gratuits</div></div></div>
+      <p>Génère des certificats SSL gratuits pour tes domaines. Se renouvelle automatiquement tous les 90 jours. HTTPS en 30 secondes.</p>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <h2>🌐 Créer un site web dans aaPanel</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Website → Add Site</div>
+        <div class="step-desc">Dans le menu de gauche, clique sur <strong>Website</strong> puis <strong>Add Site</strong>. Une boîte de dialogue s'ouvre.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">Remplis les informations</div>
+        <div class="step-desc">Domain : ton domaine (ex: <span class="ic">aaron.cvmatch.space</span>). Root Directory : laisse par défaut <span class="ic">/www/wwwroot/aaron.cvmatch.space</span>. PHP Version : choisir PHP 8.3. Database : crée une base si besoin.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Pointe le DNS de ton domaine vers le VPS</div>
+        <div class="step-desc">Dans ton gestionnaire de domaine (Namecheap, OVH, Cloudflare...), crée un enregistrement <strong>A</strong> : <span class="ic">aaron</span> → <span class="ic">193.108.54.139</span> (ton IP VPS). Attends 5-30 minutes la propagation DNS.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Dépose tes fichiers</div>
+        <div class="step-desc">Via SCP ou le gestionnaire de fichiers aaPanel, mets tes fichiers PHP dans <span class="ic">/www/wwwroot/aaron.cvmatch.space/</span>.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-body">
+        <div class="step-title">Active le SSL</div>
+        <div class="step-desc">Clique sur ton site → <strong>SSL → Let's Encrypt</strong> → coche ton domaine → <strong>Apply</strong>. HTTPS actif en 30 secondes !</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider">
+  <h2>🔧 Sections importantes dans aaPanel</h2>
+
+  <table class="tbl">
+    <thead><tr><th>Section</th><th>Utilité</th></tr></thead>
+    <tbody>
+      <tr><td>Website → Config</td><td>Modifier la config Nginx d'un site (reverse proxy, headers...)</td></tr>
+      <tr><td>Website → SSL</td><td>Gérer les certificats HTTPS</td></tr>
+      <tr><td>Website → PHP Version</td><td>Changer la version PHP pour ce site</td></tr>
+      <tr><td>Website → Reverse Proxy</td><td>Rediriger certaines URLs vers un autre serveur (ex: Python)</td></tr>
+      <tr><td>Website → Logs</td><td>Voir les logs d'accès et d'erreurs Nginx</td></tr>
+      <tr><td>Databases</td><td>Créer/gérer les bases MySQL + accéder à phpMyAdmin</td></tr>
+      <tr><td>Files</td><td>Gestionnaire de fichiers graphique</td></tr>
+      <tr><td>Terminal</td><td>Terminal SSH directement dans le navigateur</td></tr>
+      <tr><td>Monitor</td><td>CPU, RAM, bande passante en temps réel</td></tr>
+      <tr><td>Security → Firewall</td><td>Gérer les ports ouverts (pare-feu)</td></tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
+<!-- ═══════════════════ PHP ═══════════════════ -->
+<div id="sec-php" class="section">
+<div class="container">
+  <div class="sec-eyebrow">Backend Web</div>
+  <div class="sec-title">PHP — Déploiement et configuration</div>
+  <p class="sec-desc">PHP est le langage côté serveur qui génère tes pages web dynamiques. Voici tout ce qu'il faut savoir pour le configurer correctement en production.</p>
+
+  <h2>📁 Structure des fichiers PHP en production</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Structure recommandée</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre>/www/wwwroot/aaron.cvmatch.space/
+├── index.php                  <span class="cmt"># Page d'accueil</span>
+├── config.php                 <span class="cmt"># Configuration centrale</span>
+├── login_candidat.php
+├── login_recruteur.php
+├── dashboard_candidat.php
+├── dashboard_recruteur.php
+├── cv_view.php
+├── get_candidats.php
+├── get_messages.php
+├── envoyer_message.php
+├── logout.php
+├── database.sql
+├── assets/
+│   └── css/
+│       ├── style.css
+│       └── PHOTO/
+│           └── logo.png
+├── uploads/                   <span class="cmt"># CV uploadés — doit être writable</span>
+│   └── cv_42_1718000000.pdf
+└── api/                       <span class="cmt"># Code Python</span>
+    ├── main.py
+    ├── db.py
+    ├── requirements.txt
+    ├── .env                   <span class="cmt"># Variables secrètes</span>
+    ├── venv/                  <span class="cmt"># Environnement Python virtuel</span>
+    ├── routes/
+    └── services/</pre>
+  </div>
+
+  <h2>⚙️ Configuration PHP importante (php.ini)</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Trouver et modifier php.ini</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Trouver l'emplacement de php.ini</span>
+php --ini
+
+<span class="cmt"># Résultat typique sur aaPanel :</span>
+<span class="val">/www/server/php/83/etc/php.ini</span>
+
+<span class="cmt"># Modifier les valeurs importantes</span>
+nano /www/server/php/83/etc/php.ini</pre>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-ini">PHP.INI</span><span class="code-file">Valeurs recommandées pour la production</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt">; Taille max des fichiers uploadés (doit correspondre à MAX_FILE_SIZE dans config.php)</span>
+upload_max_filesize = 10M
+post_max_size = 12M
+
+<span class="cmt">; Temps d'exécution max d'un script PHP (en secondes)</span>
+max_execution_time = 120
+
+<span class="cmt">; Mémoire max par script PHP</span>
+memory_limit = 256M
+
+<span class="cmt">; Afficher les erreurs en développement (DÉSACTIVER en production !)</span>
+display_errors = Off
+log_errors = On
+error_log = /www/wwwlogs/php_errors.log
+
+<span class="cmt">; Timezone</span>
+date.timezone = Africa/Abidjan</pre>
+  </div>
+
+  <h2>🔐 Permissions des dossiers</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Configurer les bonnes permissions</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Le dossier uploads doit être accessible en écriture par Nginx/PHP</span>
+chown -R www-data:www-data /www/wwwroot/aaron.cvmatch.space/uploads/
+chmod -R 755 /www/wwwroot/aaron.cvmatch.space/uploads/
+
+<span class="cmt"># Les fichiers PHP doivent être lisibles mais pas exécutables directement</span>
+chown -R www-data:www-data /www/wwwroot/aaron.cvmatch.space/
+find /www/wwwroot/aaron.cvmatch.space/ -type f -name "*.php" -exec chmod 644 {} \;
+find /www/wwwroot/aaron.cvmatch.space/ -type d -exec chmod 755 {} \;
+
+<span class="cmt"># Vérifier les permissions</span>
+ls -la /www/wwwroot/aaron.cvmatch.space/uploads/</pre>
+  </div>
+
+  <div class="warn callout">
+    <div class="callout-title">⚠️ chmod 777 — À éviter absolument</div>
+    <p>Mettre chmod 777 (tout le monde peut tout faire) est une faille de sécurité majeure. Utilise toujours 755 pour les dossiers et 644 pour les fichiers. Le propriétaire www-data permet à PHP de lire/écrire sans exposer les fichiers à tous.</p>
+  </div>
+
+  <h2>🔄 Redémarrer PHP-FPM après modification</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Redémarrer PHP-FPM 8.3</span>
+systemctl restart php83-fpm
+
+<span class="cmt"># Ou via le service aaPanel</span>
+/etc/init.d/php-fpm-83 restart
+
+<span class="cmt"># Vérifier que PHP-FPM tourne</span>
+systemctl status php83-fpm</pre>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ MYSQL ═══════════════════ -->
+<div id="sec-mysql" class="section">
+<div class="container">
+  <div class="sec-eyebrow">Base de données</div>
+  <div class="sec-title">MySQL — Gestion complète de la base de données</div>
+  <p class="sec-desc">MySQL stocke toutes les données de l'application. Voici comment créer, gérer, sauvegarder et restaurer ta base de données en production.</p>
+
+  <h2>🗄️ Créer la base de données</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Via le terminal MySQL</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Connexion à MySQL en root</span>
+mysql -u root -p
+<span class="cmt"># Entre ton mot de passe MySQL</span>
+
+<span class="cmt"># Dans le shell MySQL :</span>
+<span class="cmt">-- Créer la base de données</span>
+<span class="kw">CREATE DATABASE</span> cvmatch_ia
+  <span class="kw">CHARACTER SET</span> utf8mb4
+  <span class="kw">COLLATE</span> utf8mb4_unicode_ci;
+
+<span class="cmt">-- Créer un utilisateur dédié (plus sécurisé que root)</span>
+<span class="kw">CREATE USER</span> <span class="str">'cvmatch_ia'</span>@<span class="str">'localhost'</span> <span class="kw">IDENTIFIED BY</span> <span class="str">'MotDePasseForte123!'</span>;
+
+<span class="cmt">-- Donner tous les droits sur la base à cet utilisateur</span>
+<span class="kw">GRANT ALL PRIVILEGES ON</span> cvmatch_ia.* <span class="kw">TO</span> <span class="str">'cvmatch_ia'</span>@<span class="str">'localhost'</span>;
+<span class="kw">FLUSH PRIVILEGES</span>;
+<span class="kw">EXIT</span>;</pre>
+  </div>
+
+  <h2>📥 Importer le schéma SQL</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Importer database.sql dans la base cvmatch_ia</span>
+mysql -u root -p cvmatch_ia &lt; /www/wwwroot/aaron.cvmatch.space/database.sql
+
+<span class="cmt"># Vérifier que les tables ont été créées</span>
+mysql -u root -p -e "USE cvmatch_ia; SHOW TABLES;"</pre>
+  </div>
+
+  <h2>💾 Sauvegarder et restaurer (INDISPENSABLE !)</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Backup et restore MySQL</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># ── SAUVEGARDE ──────────────────────────────────────────</span>
+<span class="cmt"># Exporte toute la base dans un fichier SQL</span>
+mysqldump -u root -p cvmatch_ia &gt; /root/backup_cvmatch_$(date +%Y%m%d).sql
+<span class="cmt"># Crée un fichier comme : backup_cvmatch_20260420.sql</span>
+
+<span class="cmt"># Sauvegarde compressée (prend moins de place)</span>
+mysqldump -u root -p cvmatch_ia | gzip &gt; /root/backup_cvmatch_$(date +%Y%m%d).sql.gz
+
+<span class="cmt"># ── RESTAURATION ────────────────────────────────────────</span>
+<span class="cmt"># Restaurer depuis un fichier SQL</span>
+mysql -u root -p cvmatch_ia &lt; /root/backup_cvmatch_20260420.sql
+
+<span class="cmt"># Restaurer depuis un fichier compressé</span>
+gunzip &lt; /root/backup_cvmatch_20260420.sql.gz | mysql -u root -p cvmatch_ia</pre>
+  </div>
+
+  <h2>⏰ Automatiser les backups avec Cron</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Backup automatique quotidien</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Ouvre le planificateur de tâches</span>
+crontab -e
+
+<span class="cmt"># Ajoute cette ligne pour un backup chaque nuit à 2h00</span>
+0 2 * * * mysqldump -u root -pTonMotDePasse cvmatch_ia | gzip > /root/backups/cvmatch_$(date +\%Y\%m\%d).sql.gz
+
+<span class="cmt"># Nettoyer les backups de plus de 30 jours automatiquement</span>
+0 3 * * * find /root/backups/ -name "*.sql.gz" -mtime +30 -delete</pre>
+  </div>
+
+  <div class="success callout">
+    <div class="callout-title">✅ Règle d'or des backups</div>
+    <p>3-2-1 : <strong>3 copies</strong> de tes données, sur <strong>2 supports différents</strong>, dont <strong>1 hors site</strong> (cloud). Configure aussi les backups automatiques dans aaPanel → Cron.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ PYTHON ═══════════════════ -->
+<div id="sec-python" class="section">
+<div class="container">
+  <div class="sec-eyebrow">API Backend</div>
+  <div class="sec-title">Python FastAPI — Déploiement complet</div>
+  <p class="sec-desc">L'API Python est le cerveau de l'application. Voici comment l'installer, la configurer et la faire tourner de façon permanente et sécurisée sur le VPS.</p>
+
+  <h2>🐍 Installer Python et les dépendances système</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Installer Python 3.10 et les outils nécessaires</span>
+apt update
+apt install -y python3 python3-pip python3.10-venv python3-dev
+
+<span class="cmt"># Pour l'OCR (lecture de CV en image)</span>
+apt install -y tesseract-ocr tesseract-ocr-fra
+
+<span class="cmt"># Vérifier les versions installées</span>
+python3 --version   <span class="cmt"># Doit afficher Python 3.10.x ou +</span>
+pip3 --version
+tesseract --version</pre>
+  </div>
+
+  <h2>📦 L'environnement virtuel Python (venv)</h2>
+
+  <p>Un environnement virtuel isole les dépendances de ton projet. Sans ça, tous les projets Python du serveur partagent les mêmes paquets — source de conflits.</p>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Créer et activer un venv</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Se placer dans le dossier de l'API</span>
+cd /www/wwwroot/aaron.cvmatch.space/api
+
+<span class="cmt"># Créer l'environnement virtuel dans le sous-dossier "venv"</span>
+python3 -m venv venv
+
+<span class="cmt"># Activer l'environnement (le prompt change : (venv) apparaît)</span>
+source venv/bin/activate
+
+<span class="cmt"># Installer toutes les dépendances du projet</span>
+pip install -r requirements.txt
+
+<span class="cmt"># Vérifier ce qui est installé</span>
+pip list
+
+<span class="cmt"># Désactiver l'environnement virtuel</span>
+deactivate</pre>
+  </div>
+
+  <div class="tip callout">
+    <div class="callout-title">💡 Pourquoi venv est OBLIGATOIRE</div>
+    <p>Sans venv, un <span class="ic">pip install fastapi</span> installe FastAPI pour tout le système. Si demain tu as un autre projet Python qui a besoin d'une version différente de FastAPI, conflit ! Avec venv, chaque projet a ses propres paquets totalement isolés dans son dossier <span class="ic">venv/</span>.</p>
+  </div>
+
+  <h2>🔐 Le fichier .env — Variables secrètes</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-env">ENV</span><span class="code-file">/www/wwwroot/aaron.cvmatch.space/api/.env</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># ── Base de données ──────────────────</span>
+<span class="var">DB_HOST</span>=localhost
+<span class="var">DB_PORT</span>=3306
+<span class="var">DB_NAME</span>=cvmatch_ia
+<span class="var">DB_USER</span>=cvmatch_ia
+<span class="var">DB_PASS</span>=MotDePasseForte123!
+
+<span class="cmt"># ── API ──────────────────────────────</span>
+<span class="var">API_KEY</span>=cvmatch-secret-2025
+
+<span class="cmt"># ── IA Groq ──────────────────────────</span>
+<span class="var">GROQ_API_KEY</span>=gsk_ta_vraie_cle_groq_ici
+
+<span class="cmt"># ── Uploads ──────────────────────────</span>
+<span class="var">UPLOAD_DIR</span>=/www/wwwroot/aaron.cvmatch.space/uploads/</pre>
+  </div>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Sécuriser le fichier .env</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Seul root peut lire ce fichier (clés secrètes !)</span>
+chmod 600 /www/wwwroot/aaron.cvmatch.space/api/.env
+chown root:root /www/wwwroot/aaron.cvmatch.space/api/.env</pre>
+  </div>
+
+  <h2>🧪 Tester l'API avant de la mettre en service</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Test manuel de l'API</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Activer le venv</span>
+source /www/wwwroot/aaron.cvmatch.space/api/venv/bin/activate
+
+<span class="cmt"># Démarrer l'API en mode test</span>
+cd /www/wwwroot/aaron.cvmatch.space/api
+uvicorn main:app --host 127.0.0.1 --port 8000
+
+<span class="cmt"># Dans un autre terminal, tester :</span>
+curl http://127.0.0.1:8000/sante
+<span class="cmt"># Réponse attendue : {"statut":"ok","bdd_connectee":true}</span>
+
+curl http://127.0.0.1:8000/docs
+<span class="cmt"># Ouvre la documentation interactive FastAPI dans le navigateur</span>
+
+<span class="cmt"># Arrêter : Ctrl+C</span></pre>
+  </div>
+
+  <h2>📋 Le fichier requirements.txt</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Gérer les dépendances</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Après avoir ajouté de nouveaux paquets, mettre à jour requirements.txt</span>
+pip freeze &gt; requirements.txt
+
+<span class="cmt"># Installer toutes les dépendances depuis requirements.txt</span>
+pip install -r requirements.txt
+
+<span class="cmt"># Mettre à jour un paquet spécifique</span>
+pip install --upgrade groq
+
+<span class="cmt"># Voir les paquets installés et leurs versions</span>
+pip list</pre>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ NGINX ═══════════════════ -->
+<div id="sec-nginx" class="section">
+<div class="container">
+  <div class="sec-eyebrow">Serveur Web</div>
+  <div class="sec-title">Nginx — Configuration avancée</div>
+  <p class="sec-desc">Nginx est le chef d'orchestre de ton serveur web. Il reçoit toutes les requêtes et les dirige vers le bon service : PHP pour les pages web, Python pour les routes API.</p>
+
+  <h2>🌐 Configuration complète — PHP + Reverse Proxy Python</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-nginx">NGINX</span><span class="code-file">/www/server/panel/vhost/nginx/aaron.cvmatch.space.conf — Config type</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre>server {
+    listen 80;
+    listen 443 ssl http2;
+    server_name aaron.cvmatch.space;
+    root /www/wwwroot/aaron.cvmatch.space;
+    index index.php index.html;
+
+    <span class="cmt"># SSL</span>
+    ssl_certificate     /www/server/panel/vhost/cert/aaron.cvmatch.space/fullchain.pem;
+    ssl_certificate_key /www/server/panel/vhost/cert/aaron.cvmatch.space/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    <span class="cmt"># Redirige HTTP → HTTPS</span>
+    if ($scheme = http) {
+        return 301 https://$host$request_uri;
+    }
+
+    <span class="cmt"># ── Routes API Python ──────────────────────────────────</span>
+    <span class="cmt"># Ces routes sont envoyées vers FastAPI sur le port 8000</span>
+    location ~* ^/(recherche|candidats|conversation|sante|health|docs|openapi\.json) {
+        proxy_pass         http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
+        proxy_read_timeout    120s;   <span class="cmt"># L'IA peut prendre du temps</span>
+        proxy_connect_timeout  10s;
+        proxy_send_timeout    120s;
+    }
+
+    <span class="cmt"># ── Fichiers statiques (CSS, JS, images) ───────────────</span>
+    location ~* \.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf)$ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    <span class="cmt"># ── PHP — toutes les autres requêtes ───────────────────</span>
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass   unix:/tmp/php-cgi-83.sock;  <span class="cmt"># PHP-FPM 8.3</span>
+        fastcgi_index  index.php;
+        fastcgi_param  SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        include        fastcgi_params;
+    }
+
+    <span class="cmt"># ── Sécurité ────────────────────────────────────────────</span>
+    <span class="cmt"># Bloquer l'accès aux fichiers sensibles</span>
+    location ~ ^/(\.env|\.git|config\.php|database\.sql) {
+        deny all;
+        return 404;
+    }
+
+    <span class="cmt"># Logs</span>
+    access_log  /www/wwwlogs/aaron.cvmatch.space.log;
+    error_log   /www/wwwlogs/aaron.cvmatch.space.error.log;
+}</pre>
+  </div>
+
+  <h2>🔄 Commandes Nginx essentielles</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Vérifier la syntaxe de la config (AVANT de recharger !)</span>
+nginx -t
+<span class="cmt"># Si tout est OK : "syntax is ok" et "test is successful"</span>
+
+<span class="cmt"># Recharger la config sans interrompre les connexions actives</span>
+nginx -s reload
+
+<span class="cmt"># Redémarrer complètement Nginx</span>
+systemctl restart nginx
+
+<span class="cmt"># Voir le statut de Nginx</span>
+systemctl status nginx
+
+<span class="cmt"># Voir les logs d'erreur en temps réel</span>
+tail -f /www/wwwlogs/aaron.cvmatch.space.error.log
+
+<span class="cmt"># Voir les logs d'accès</span>
+tail -f /www/wwwlogs/aaron.cvmatch.space.log</pre>
+  </div>
+
+  <div class="danger callout">
+    <div class="callout-title">🚨 Toujours tester avant de recharger</div>
+    <p>Lance <span class="ic">nginx -t</span> AVANT chaque <span class="ic">nginx -s reload</span>. Une erreur de syntaxe dans la config peut rendre ton site inaccessible à tous tes visiteurs. Le test détecte les erreurs sans impacter les visiteurs actuels.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ SSL ═══════════════════ -->
+<div id="sec-ssl" class="section">
+<div class="container">
+  <div class="sec-eyebrow">Sécurité HTTPS</div>
+  <div class="sec-title">SSL / HTTPS — Sécuriser toutes les communications</div>
+  <p class="sec-desc">HTTPS chiffre toutes les données échangées entre le navigateur et ton serveur. En 2025, c'est obligatoire pour tout site professionnel.</p>
+
+  <h2>🔒 Let's Encrypt via aaPanel (méthode recommandée)</h2>
+
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <div class="step-title">Le DNS doit pointer vers ton VPS</div>
+        <div class="step-desc">Let's Encrypt vérifie que le domaine pointe bien vers ton serveur. Si le DNS n'est pas encore propagé, attends 5-30 minutes.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <div class="step-title">aaPanel → Website → ton site → SSL</div>
+        <div class="step-desc">Clique sur l'onglet <strong>SSL</strong> dans les paramètres du site.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <div class="step-title">Let's Encrypt → Apply</div>
+        <div class="step-desc">Coche ton domaine (et www.tondomaine si nécessaire) puis clique <strong>Apply</strong>. Le certificat est généré et installé automatiquement.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <div class="step-title">Active la redirection HTTP → HTTPS</div>
+        <div class="step-desc">Active l'option <strong>"Force HTTPS"</strong> dans aaPanel pour que toutes les visites HTTP soient redirigées vers HTTPS automatiquement.</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>🔧 Renouvellement manuel si besoin</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Vérifier la date d'expiration du certificat</span>
+openssl x509 -in /www/server/panel/vhost/cert/aaron.cvmatch.space/fullchain.pem -noout -dates
+
+<span class="cmt"># Renouveler manuellement (aaPanel le fait automatiquement normalement)</span>
+/www/server/panel/pyenv/bin/python /www/server/panel/class/crontab/renew_cert.py</pre>
+  </div>
+
+  <div class="success callout">
+    <div class="callout-title">✅ aaPanel renouvelle automatiquement</div>
+    <p>aaPanel configure automatiquement une tâche cron qui renouvelle les certificats Let's Encrypt avant leur expiration (tous les 90 jours). Tu n'as rien à faire manuellement.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ SYSTEMD ═══════════════════ -->
+<div id="sec-systemd" class="section">
+<div class="container">
+  <div class="sec-eyebrow">Services en arrière-plan</div>
+  <div class="sec-title">Systemd — Faire tourner Python en permanence</div>
+  <p class="sec-desc">Systemd est le gestionnaire de services de Linux. Il permet de faire démarrer automatiquement ton API Python au boot du serveur et de la redémarrer en cas de crash.</p>
+
+  <h2>📝 Créer un service systemd</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-ini">SYSTEMD</span><span class="code-file">/etc/systemd/system/cvmatch-api.service</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre>[Unit]
+<span class="cmt"># Description affichée dans les logs et le statut</span>
+Description=CVMatch IA — API Python FastAPI
+<span class="cmt"># Démarre après le réseau et MySQL</span>
+After=network.target mysql.service
+
+[Service]
+<span class="cmt"># Type simple = le processus principal reste en foreground</span>
+Type=simple
+<span class="cmt"># Utilisateur qui exécute le service (root ou www-data)</span>
+User=root
+<span class="cmt"># Dossier de travail — tous les chemins relatifs partent d'ici</span>
+WorkingDirectory=/www/wwwroot/aaron.cvmatch.space/api
+<span class="cmt"># PATH vers les binaires du venv (pas les binaires système)</span>
+Environment="PATH=/www/wwwroot/aaron.cvmatch.space/api/venv/bin"
+<span class="cmt"># Charge les variables du fichier .env</span>
+EnvironmentFile=/www/wwwroot/aaron.cvmatch.space/api/.env
+<span class="cmt"># Commande de démarrage — chemin absolu vers uvicorn dans le venv</span>
+ExecStart=/www/wwwroot/aaron.cvmatch.space/api/venv/bin/uvicorn main:app \
+    --host 127.0.0.1 \
+    --port 8000 \
+    --workers 2
+<span class="cmt"># Redémarre automatiquement si le processus plante</span>
+Restart=always
+<span class="cmt"># Attends 5 secondes avant de redémarrer (évite les boucles)</span>
+RestartSec=5
+<span class="cmt"># Envoie les logs vers journald (lisibles avec journalctl)</span>
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+<span class="cmt"># Démarre au boot dans le mode multi-utilisateur standard</span>
+WantedBy=multi-user.target</pre>
+  </div>
+
+  <h2>⚡ Commandes systemd essentielles</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Gérer le service Python</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># ── Après création/modification du fichier .service ──</span>
+systemctl daemon-reload          <span class="cmt"># Recharge la config de tous les services</span>
+
+<span class="cmt"># ── Démarrage et arrêt ──────────────────────────────</span>
+systemctl start  cvmatch-api     <span class="cmt"># Démarre le service</span>
+systemctl stop   cvmatch-api     <span class="cmt"># Arrête le service</span>
+systemctl restart cvmatch-api    <span class="cmt"># Arrête puis redémarre</span>
+systemctl reload  cvmatch-api    <span class="cmt"># Recharge la config sans couper</span>
+
+<span class="cmt"># ── Démarrage automatique ───────────────────────────</span>
+systemctl enable  cvmatch-api    <span class="cmt"># Active au démarrage du serveur</span>
+systemctl disable cvmatch-api    <span class="cmt"># Désactive le démarrage automatique</span>
+
+<span class="cmt"># ── Monitoring ──────────────────────────────────────</span>
+systemctl status  cvmatch-api    <span class="cmt"># Statut actuel + dernières lignes de log</span>
+journalctl -u cvmatch-api        <span class="cmt"># Tous les logs du service</span>
+journalctl -u cvmatch-api -f     <span class="cmt"># Logs en temps réel (follow)</span>
+journalctl -u cvmatch-api -n 50  <span class="cmt"># Les 50 dernières lignes</span>
+journalctl -u cvmatch-api --since "1 hour ago"  <span class="cmt"># Depuis 1h</span></pre>
+  </div>
+
+  <h2>🔄 Workflow de mise à jour du code Python</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Déployer une nouvelle version</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># 1. Aller dans le dossier API</span>
+cd /www/wwwroot/aaron.cvmatch.space/api
+
+<span class="cmt"># 2. Récupérer le nouveau code (si tu utilises Git)</span>
+git pull origin main
+
+<span class="cmt"># 3. Activer le venv et mettre à jour les dépendances si besoin</span>
+source venv/bin/activate
+pip install -r requirements.txt
+deactivate
+
+<span class="cmt"># 4. Redémarrer le service</span>
+systemctl restart cvmatch-api
+
+<span class="cmt"># 5. Vérifier que tout va bien</span>
+systemctl status cvmatch-api
+curl http://127.0.0.1:8000/sante</pre>
+  </div>
+
+  <div class="tip callout">
+    <div class="callout-title">💡 --workers 2 — C'est quoi ?</div>
+    <p>Uvicorn avec <span class="ic">--workers 2</span> lance 2 processus Python en parallèle. Si une requête prend 30s (appel IA), le deuxième worker peut répondre aux autres requêtes en même temps. Pour un VPS avec 2+ CPU, c'est recommandé. Sur 1 CPU, mets <span class="ic">--workers 1</span>.</p>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ SÉCURITÉ ═══════════════════ -->
+<div id="sec-securite" class="section">
+<div class="container">
+  <div class="sec-eyebrow">Protection</div>
+  <div class="sec-title">Sécurité — Protéger ton serveur en production</div>
+  <p class="sec-desc">Un serveur exposé sur Internet est attaqué en permanence par des bots automatiques. Ces mesures de base réduisent drastiquement les risques.</p>
+
+  <h2>🔥 Configurer le pare-feu (UFW)</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">UFW — Uncomplicated Firewall</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Installer UFW</span>
+apt install -y ufw
+
+<span class="cmt"># Règles par défaut : bloquer tout entrant, autoriser tout sortant</span>
+ufw default deny incoming
+ufw default allow outgoing
+
+<span class="cmt"># Autoriser SSH (INDISPENSABLE — sinon tu perds l'accès !)</span>
+ufw allow 22/tcp
+<span class="cmt"># Ou si tu utilises un port SSH personnalisé :</span>
+ufw allow 2222/tcp
+
+<span class="cmt"># Autoriser HTTP et HTTPS</span>
+ufw allow 80/tcp
+ufw allow 443/tcp
+
+<span class="cmt"># Autoriser le port aaPanel</span>
+ufw allow 7800/tcp
+
+<span class="cmt"># NE PAS autoriser le port 8000 depuis l'extérieur !</span>
+<span class="cmt"># L'API Python n'est accessible que via Nginx (127.0.0.1:8000)</span>
+
+<span class="cmt"># Activer UFW</span>
+ufw enable
+
+<span class="cmt"># Vérifier les règles actives</span>
+ufw status verbose</pre>
+  </div>
+
+  <div class="danger callout">
+    <div class="callout-title">🚨 Port 8000 — NE PAS ouvrir publiquement</div>
+    <p>L'API Python écoute sur <span class="ic">127.0.0.1:8000</span> — elle est accessible SEULEMENT depuis le serveur lui-même. N'ouvre JAMAIS le port 8000 dans UFW. Nginx fait le relais de façon sécurisée.</p>
+  </div>
+
+  <h2>🔑 Sécuriser SSH</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">/etc/ssh/sshd_config — Paramètres recommandés</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Changer le port SSH (réduit les attaques automatiques)</span>
+Port 2222
+
+<span class="cmt"># Désactiver la connexion root par mot de passe</span>
+PermitRootLogin prohibit-password
+<span class="cmt"># ou pour l'interdire totalement :</span>
+PermitRootLogin no
+
+<span class="cmt"># Désactiver l'authentification par mot de passe (utiliser clés SSH)</span>
+PasswordAuthentication no
+
+<span class="cmt"># Appliquer les changements</span>
+systemctl restart sshd</pre>
+  </div>
+
+  <h2>🛡️ Sécurité dans le code</h2>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-icon" style="background:rgba(251,113,133,.1)">💉</div><div><div class="card-title">Injection SQL</div></div></div>
+      <p><strong>Problème :</strong> Un attaquant entre du SQL dans un formulaire. <strong>Solution :</strong> Utiliser les requêtes préparées PDO avec <span class="ic">?</span> — jamais concaténer directement les variables dans le SQL.</p>
+      <div class="code-wrap" style="margin-top:10px">
+        <div class="code-top"><span class="code-lang lang-php">PHP</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt">// ❌ DANGEREUX</span>
+$sql = "SELECT * FROM users WHERE email='$email'";
+
+<span class="cmt">// ✅ SÉCURISÉ</span>
+$stmt = db()-><span class="fn">prepare</span>(<span class="str">"SELECT * FROM users WHERE email=?"</span>);
+$stmt-><span class="fn">execute</span>([$email]);</pre>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon" style="background:rgba(251,191,36,.1)">🔍</div><div><div class="card-title">XSS</div></div></div>
+      <p><strong>Problème :</strong> Un attaquant injecte du JavaScript malveillant dans la page. <strong>Solution :</strong> Toujours passer les données utilisateur dans <span class="ic">htmlspecialchars()</span> avant de les afficher.</p>
+      <div class="code-wrap" style="margin-top:10px">
+        <div class="code-top"><span class="code-lang lang-php">PHP</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt">// ❌ DANGEREUX</span>
+echo $_POST['nom'];
+
+<span class="cmt">// ✅ SÉCURISÉ</span>
+echo <span class="fn">htmlspecialchars</span>($_POST['nom']);</pre>
+      </div>
+    </div>
+  </div>
+
+  <h2>🔒 Variables d'environnement — Ne jamais hardcoder les secrets</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Bloquer l'accès au fichier .env via Nginx</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Dans la config Nginx du site, ajouter :</span>
+location ~ /\. {
+    deny all;
+    return 404;
+}
+<span class="cmt"># Bloque l'accès à tous les fichiers cachés (.env, .git, .htaccess...)</span></pre>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ MAINTENANCE ═══════════════════ -->
+<div id="sec-maintenance" class="section">
+<div class="container">
+  <div class="sec-eyebrow">Opérations</div>
+  <div class="sec-title">Maintenance — Garder le serveur en bonne santé</div>
+  <p class="sec-desc">Un serveur en production nécessite une maintenance régulière : mises à jour, monitoring, backups et nettoyage.</p>
+
+  <h2>📊 Monitoring — Surveiller le serveur</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Commandes de monitoring essentielles</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># CPU et RAM en temps réel</span>
+htop
+
+<span class="cmt"># Espace disque</span>
+df -h
+<span class="cmt"># Quels dossiers prennent le plus de place</span>
+du -sh /www/wwwroot/* | sort -h
+
+<span class="cmt"># Connexions réseau actives</span>
+ss -tlnp
+
+<span class="cmt"># Voir tous les services qui tournent</span>
+systemctl list-units --type=service --state=running
+
+<span class="cmt"># Uptime du serveur</span>
+uptime
+
+<span class="cmt"># Logs système récents</span>
+journalctl -xe --since "1 hour ago"</pre>
+  </div>
+
+  <h2>🔄 Workflow de mise à jour du code PHP</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Déployer du nouveau code PHP</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Option 1 — Via SCP depuis ton PC</span>
+scp -r ./public/* root@193.108.54.139:/www/wwwroot/aaron.cvmatch.space/
+
+<span class="cmt"># Option 2 — Via Git sur le serveur</span>
+cd /www/wwwroot/aaron.cvmatch.space
+git pull origin main
+
+<span class="cmt"># Après chaque mise à jour PHP, vider le cache OPcache si activé</span>
+php -r "opcache_reset();" 2>/dev/null || true
+
+<span class="cmt"># Vérifier les permissions après un déploiement</span>
+chown -R www-data:www-data /www/wwwroot/aaron.cvmatch.space/
+chmod -R 755 /www/wwwroot/aaron.cvmatch.space/uploads/</pre>
+  </div>
+
+  <h2>🧹 Nettoyage périodique</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Nettoyage mensuel recommandé</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Mettre à jour le système</span>
+apt update && apt upgrade -y
+
+<span class="cmt"># Supprimer les paquets inutilisés</span>
+apt autoremove -y
+apt autoclean
+
+<span class="cmt"># Nettoyer les anciens logs (garder 7 derniers jours)</span>
+journalctl --vacuum-time=7d
+
+<span class="cmt"># Voir la taille des logs</span>
+journalctl --disk-usage
+
+<span class="cmt"># Nettoyer le cache pip Python</span>
+pip cache purge
+
+<span class="cmt"># Supprimer les vieux fichiers de session PHP</span>
+find /tmp -name "sess_*" -mtime +1 -delete</pre>
+  </div>
+
+  <h2>📈 Optimiser les performances</h2>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-head"><div class="card-icon" style="background:rgba(56,189,248,.1)">⚡</div><div><div class="card-title">OPcache PHP</div></div></div>
+      <p>Active le cache de bytecode PHP. Les scripts PHP compilés sont mis en cache — jusqu'à 5x plus rapide. Activer dans <span class="ic">php.ini</span> : <span class="ic">opcache.enable=1</span></p>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-icon" style="background:rgba(52,211,153,.1)">🚀</div><div><div class="card-title">Uvicorn Workers</div></div></div>
+      <p>Augmente le nombre de workers Python selon le nombre de CPU : <span class="ic">--workers 4</span> pour un VPS 4 cœurs. Règle : <strong>2 × nb_CPU + 1</strong> workers maximum.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════ URGENCE ═══════════════════ -->
+<div id="sec-urgence" class="section">
+<div class="container">
+  <div class="sec-eyebrow">Résolution de problèmes</div>
+  <div class="sec-title">Dépannage — Diagnostiquer et corriger les erreurs</div>
+  <p class="sec-desc">Quelque chose ne fonctionne pas ? Voici les erreurs les plus communes et comment les résoudre rapidement.</p>
+
+  <h2>🚨 Erreurs Nginx fréquentes</h2>
+
+  <table class="tbl">
+    <thead><tr><th>Erreur</th><th>Cause</th><th>Solution</th></tr></thead>
+    <tbody>
+      <tr><td>502 Bad Gateway</td><td>PHP-FPM ou Python ne répond pas</td><td><span class="ic">systemctl restart php83-fpm</span> ou <span class="ic">systemctl restart cvmatch-api</span></td></tr>
+      <tr><td>403 Forbidden</td><td>Permissions incorrectes</td><td><span class="ic">chown -R www-data:www-data /www/wwwroot/monsite/</span></td></tr>
+      <tr><td>404 Not Found</td><td>Fichier inexistant ou mauvais root</td><td>Vérifie <span class="ic">root</span> dans la config Nginx et que le fichier existe</td></tr>
+      <tr><td>500 Internal Server Error</td><td>Erreur PHP ou Python</td><td>Consulte les logs : <span class="ic">tail -f /www/wwwlogs/monsite.error.log</span></td></tr>
+      <tr><td>Le site télécharge un fichier</td><td>PHP-FPM non configuré</td><td>Vérifie <span class="ic">include enable-php-83.conf;</span> dans la config Nginx</td></tr>
+      <tr><td>SSL non valide</td><td>Certificat expiré ou mauvais chemin</td><td>Renouveler via aaPanel → SSL → Let's Encrypt</td></tr>
+    </tbody>
+  </table>
+
+  <h2>🐍 Erreurs Python / API fréquentes</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Diagnostic de l'API Python</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># 1. Vérifier si le service tourne</span>
+systemctl status cvmatch-api
+
+<span class="cmt"># 2. Voir les logs d'erreur détaillés</span>
+journalctl -u cvmatch-api -n 100 --no-pager
+
+<span class="cmt"># 3. Tester l'API directement (sans Nginx)</span>
+curl http://127.0.0.1:8000/sante
+
+<span class="cmt"># 4. Tester avec la clé API</span>
+curl -H "X-API-Key: cvmatch-secret-2025" http://127.0.0.1:8000/sante
+
+<span class="cmt"># 5. Si erreur "port already in use"</span>
+lsof -i :8000           <span class="cmt"># Qui utilise le port 8000 ?</span>
+kill -9 PID_DU_PROCESSUS
+
+<span class="cmt"># 6. Redémarrer proprement</span>
+systemctl restart cvmatch-api
+sleep 5
+curl http://127.0.0.1:8000/sante</pre>
+  </div>
+
+  <h2>🗄️ Erreurs MySQL fréquentes</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Diagnostic MySQL</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># Vérifier si MySQL tourne</span>
+systemctl status mysql
+
+<span class="cmt"># Voir les logs MySQL</span>
+tail -f /var/log/mysql/error.log
+
+<span class="cmt"># Tester la connexion</span>
+mysql -u cvmatch_ia -p cvmatch_ia -e "SELECT 1;"
+
+<span class="cmt"># Si "Access denied" — réinitialiser les droits</span>
+mysql -u root -p -e "GRANT ALL ON cvmatch_ia.* TO 'cvmatch_ia'@'localhost'; FLUSH PRIVILEGES;"
+
+<span class="cmt"># Si "Too many connections"</span>
+mysql -u root -p -e "SHOW STATUS LIKE 'Threads_connected';"
+mysql -u root -p -e "SET GLOBAL max_connections = 200;"</pre>
+  </div>
+
+  <h2>🔄 Redémarrage complet de la stack</h2>
+
+  <div class="code-wrap">
+    <div class="code-top"><span class="code-lang lang-bash">BASH</span><span class="code-file">Redémarrer tous les services dans le bon ordre</span><button class="copy-btn" onclick="copyCode(this)">Copier</button></div>
+<pre><span class="cmt"># 1. MySQL d'abord</span>
+systemctl restart mysql
+
+<span class="cmt"># 2. PHP-FPM</span>
+systemctl restart php83-fpm
+
+<span class="cmt"># 3. API Python</span>
+systemctl restart cvmatch-api
+
+<span class="cmt"># 4. Nginx en dernier</span>
+nginx -t && nginx -s reload
+
+<span class="cmt"># 5. Vérification finale</span>
+echo "=== MySQL ===" && systemctl is-active mysql
+echo "=== PHP-FPM ===" && systemctl is-active php83-fpm
+echo "=== Python API ===" && systemctl is-active cvmatch-api
+echo "=== Nginx ===" && systemctl is-active nginx
+echo "=== Test API ===" && curl -s http://127.0.0.1:8000/sante</pre>
+  </div>
+
+  <div class="success callout">
+    <div class="callout-title">✅ Commande de vérification globale</div>
+    <p>Lance cette commande unique pour avoir un état complet de ton serveur en une seule fois. Si tout affiche <span class="ic">active</span> et que l'API répond <span class="ic">ok</span>, tout va bien !</p>
+  </div>
+
+  <hr class="divider">
+  <h2>📋 Checklist de déploiement complète</h2>
+
+  <ul class="checklist">
+    <li><span class="check-icon">🔲</span><span>DNS configuré et propagé (enregistrement A vers l'IP du VPS)</span></li>
+    <li><span class="check-icon">🔲</span><span>Site créé dans aaPanel avec le bon dossier racine</span></li>
+    <li><span class="check-icon">🔲</span><span>Fichiers PHP déposés dans <span class="ic">/www/wwwroot/monsite/</span></span></li>
+    <li><span class="check-icon">🔲</span><span>Base de données MySQL créée et schéma importé</span></li>
+    <li><span class="check-icon">🔲</span><span>config.php mis à jour (DB, PYTHON_API, clés)</span></li>
+    <li><span class="check-icon">🔲</span><span>Dossier uploads créé avec bonnes permissions (755, www-data)</span></li>
+    <li><span class="check-icon">🔲</span><span>Venv Python créé et dépendances installées</span></li>
+    <li><span class="check-icon">🔲</span><span>Fichier .env créé avec toutes les variables</span></li>
+    <li><span class="check-icon">🔲</span><span>API Python testée manuellement (curl /sante)</span></li>
+    <li><span class="check-icon">🔲</span><span>Service systemd créé, activé et démarré</span></li>
+    <li><span class="check-icon">🔲</span><span>Config Nginx : routes Python séparées des routes PHP</span></li>
+    <li><span class="check-icon">🔲</span><span>SSL Let's Encrypt activé (HTTPS)</span></li>
+    <li><span class="check-icon">🔲</span><span>Pare-feu UFW configuré (ports 22, 80, 443 ouverts)</span></li>
+    <li><span class="check-icon">🔲</span><span>Test complet en navigateur (page d'accueil + recherche IA)</span></li>
+    <li><span class="check-icon">🔲</span><span>Backup automatique de la BDD configuré</span></li>
+  </ul>
+</div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-brand">Guide <span>Déploiement</span> VPS</div>
+  <p style="color:var(--muted);font-size:13px;margin-top:8px;">PHP + Python + aaPanel + Nginx + MySQL + SSL — Tout ce qu'il faut savoir 🚀</p>
+</div>
+
+<script>
+function show(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copié';
+    btn.classList.add('copied');
+    setTimeout(() => {
+      btn.textContent = 'Copier';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
